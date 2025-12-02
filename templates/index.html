@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dolphin</title>
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    /* ★ Title */
+    #title {
+        font-size: 36px;
+        font-weight: bold;
+        margin-bottom: 30px;
+        letter-spacing: 2px;
+        color: white;
+    }
+
+    #input-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+
+    #message-input {
+        width: 70vw;
+        height: 60px;
+        padding: 15px;
+        font-size: 22px;
+        border: 2px solid white;
+        background: #000;
+        color: white;
+        border-radius: 20px;
+        outline: none;
+    }
+
+    #send-btn {
+        margin-top: 20px;
+        padding: 12px 30px;
+        font-size: 20px;
+        background: white;
+        color: black;
+        border: none;
+        cursor: pointer;
+        border-radius: 12px;
+        font-weight: bold;
+    }
+
+    #typing-indicator {
+        display: none;
+        margin-top: 15px;
+        font-size: 36px;
+        letter-spacing: 6px;
+        color: white;
+    }
+
+    .dot {
+        opacity: 0;
+        animation: blink 1.5s infinite;
+    }
+
+    .dot:nth-child(1) { animation-delay: 0s; }
+    .dot:nth-child(2) { animation-delay: 0.3s; }
+    .dot:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes blink {
+        0%   { opacity: 0; }
+        50%  { opacity: 1; }
+        100% { opacity: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div id="title">ASK DOLPHIN</div> 
+
+<div id="input-area">
+    <input id="message-input" type="text" placeholder="Type your question...">
+    <button id="send-btn">Send</button>
+
+    <div id="typing-indicator">
+        <span class="dot">•</span>
+        <span class="dot">•</span>
+        <span class="dot">•</span>
+    </div>
+</div>
+
+<script>
+const sendBtn = document.getElementById("send-btn");
+const msgInput = document.getElementById("message-input");
+const typing = document.getElementById("typing-indicator");
+
+async function sendMessage() {
+    const text = msgInput.value.trim();
+    if (!text) return;
+
+    msgInput.value = "";
+    typing.style.display = "block";
+
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text })
+    });
+
+    await response.json();
+    typing.style.display = "none";
+}
+
+sendBtn.onclick = sendMessage;
+msgInput.addEventListener("keypress", e => {
+    if (e.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
